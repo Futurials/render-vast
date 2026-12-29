@@ -23,8 +23,8 @@ Chrome y HyperFrames que un trabajo de ffmpeg no usa (MOT-019: 131 s de arranque
 
 [`vast-run/`](vast-run/README.md) usa estas imágenes (la de CPU con `perfil.gpu: "no"`, la de WebGL con GPU) para correr cualquier trabajo pesado (codificar video, renderizar,
 procesar lotes) en una máquina de Vast.ai en vez de en el VPS: sube una carpeta con su `trabajo.json`, corre el comando,
-baja las salidas, deja un `informe.json` con tiempos y costo, y destruye la máquina siempre. Sólo acepta datos sintéticos
-o públicos.
+baja las salidas, deja un `informe.json` con tiempos y costo, y destruye la máquina siempre. Cada trabajo declara
+qué datos lleva: sintéticos, públicos o reales.
 
 ## Qué trae la imagen de WebGL
 

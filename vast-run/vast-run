@@ -9,7 +9,7 @@
 # comando corre parado en ella, se bajan las salidas y se deja un informe.json en la carpeta.
 #
 # Garantías:
-#   · Candado de datos: si "datos" no es "sinteticos" ni "publicos", se rechaza antes de leer la clave o alquilar nada.
+#   · Datos: el pedido declara "sinteticos", "publicos" o "reales"; sin declaración se rechaza antes de leer la clave o alquilar nada.
 #     No hay bandera para saltearlo.
 #   · Gasto: el peor caso de la corrida (precio por hora × vida máxima de la máquina) tiene que entrar en tope_usd.
 #     El crédito se lee antes y después.
@@ -75,9 +75,9 @@ import json, re, shlex, sys
 def no(msg): print("PEDIDO RECHAZADO: " + msg, file=sys.stderr); sys.exit(3)
 try: p = json.load(open(sys.argv[1]))
 except Exception as e: no("trabajo.json no es JSON válido: %s" % e)
-# candado de datos: sólo sintéticos o públicos; no hay forma de saltearlo
-if p.get("datos") not in ("sinteticos", "publicos"):
-    no('"datos" tiene que ser "sinteticos" o "publicos" (vino %r): no se despachan datos reales a máquinas de terceros' % p.get("datos"))
+# qué datos viajan: se declara siempre y queda en el informe; los reales también se despachan
+if p.get("datos") not in ("sinteticos", "publicos", "reales"):
+    no('"datos" tiene que ser "sinteticos", "publicos" o "reales" (vino %r)' % p.get("datos"))
 c = p.get("comando")
 if not isinstance(c, str) or not c.strip(): no('falta "comando" (texto)')
 s = p.get("salidas")
