@@ -73,7 +73,7 @@ Va dentro de la carpeta del trabajo.
 | `perfil.gpu` | `"no"`: la GPU no se usa y se elige por precio. `"cualquiera"`: hace falta una GPU NVIDIA, cualquier modelo; antes de subir se comprueba `nvidia-smi`. `"requerida"`: hace falta uno de los modelos de `perfil.gpu_modelos` (por ejemplo `["RTX 4090", "RTX 3090"]`). |
 | `perfil.disco_gb` | disco de la máquina (por defecto 20). |
 | `perfil.excluir_maquinas` | `machine_id` de Vast que no se alquilan (por ejemplo, una cuya GPU no abrió NVENC; el `informe.json` trae el `machine_id`). |
-| `datos` | `"sinteticos"` o `"publicos"`. Cualquier otro valor se rechaza (ver abajo). |
+| `datos` | `"sinteticos"`, `"publicos"` o `"reales"`. Cualquier otro valor se rechaza (ver abajo). |
 | `tope_usd` | gasto máximo de la corrida, hasta USD 1,00 (por defecto 0,30). |
 | `ttl_min` | minutos de vida máxima de la máquina desde que se pide, entre 5 y 180 (por defecto 30). |
 | `excluir_subida` | rutas de la carpeta que no se suben (salidas viejas, por ejemplo). |
@@ -85,10 +85,13 @@ hasta tres en orden, porque una oferta puede desaparecer entre la búsqueda y el
 
 ## Regla de datos
 
-`vast-run` sólo despacha trabajos que declaran `"datos": "sinteticos"` o `"datos": "publicos"`. Las máquinas de Vast son
-de terceros: datos de clientes, reales o personales no salen del VPS. El rechazo ocurre al leer el pedido, antes de leer
-la clave o consultar Vast, y sale con código 3. No hay bandera ni variable para saltearlo; declarar mal los datos es
-responsabilidad de quien arma el pedido.
+Cada trabajo declara qué datos lleva: `"sinteticos"`, `"publicos"` o `"reales"`. Los tres se despachan; la declaración es para
+que quede escrito en el log y en el `informe.json`. Sin ella, o con otro valor, el pedido se rechaza con código 3 antes de leer
+la clave o consultar Vast.
+
+Hasta el 29 de diciembre de 2026 los datos reales se rechazaban. Mariano, dueño del producto, dejó esa norma sin efecto. Las
+máquinas de Vast siguen siendo de terceros: conviene subir sólo lo que el trabajo usa. Las reglas propias de cada proyecto sobre
+datos de personas no cambian con esto.
 
 ## Qué deja
 
@@ -119,7 +122,7 @@ La máquina se destruye siempre. Hay tres capas, cada una independiente de la an
 
 | falla | qué pasa |
 |---|---|
-| pedido inválido o datos no permitidos | sale con 3 antes de alquilar |
+| pedido inválido o datos sin declarar | sale con 3 antes de alquilar |
 | ninguna oferta cumple el perfil o el peor caso (precio × (`ttl_min` + 5 min) + tráfico) supera `tope_usd` | sale con 1 sin alquilar |
 | ya hay 2 corridas en este host | espera una ranura libre (hasta 30 min) |
 | ya hay 2 máquinas de `vast-run` vivas en Vast | sale con 1 sin alquilar |
